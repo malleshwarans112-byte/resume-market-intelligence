@@ -1,0 +1,437 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ResumeIQ | Resume Market Intelligence</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
+</head>
+
+<body>
+
+<div class="app-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+
+        <a href="/" class="brand">
+            <div class="brand-icon">R</div>
+            <div>
+                <h2>Resume<span>IQ</span></h2>
+                <small>Analyze • Improve • Get Hired</small>
+            </div>
+        </a>
+
+        <nav class="sidebar-nav">
+            <a href="#home" class="nav-link active">⌂ <span>Home</span></a>
+            <a href="#about" class="nav-link">ⓘ <span>About</span></a>
+            <a href="#features" class="nav-link">✧ <span>Features</span></a>
+            <a href="#how-it-works" class="nav-link">⇧ <span>How It Works</span></a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="sidebar-art">📊</div>
+            <h3>Build a stronger resume.</h3>
+            <p>Take the next step towards your dream career.</p>
+        </div>
+
+    </aside>
+
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content" id="home">
+
+        <!-- HERO -->
+        <section class="hero" id="about">
+
+            <div class="hero-content">
+                <span class="eyebrow">RESUME MARKET INTELLIGENCE</span>
+
+                <h1>Welcome to <span>ResumeIQ</span></h1>
+
+                <h2>Is Your Resume Ready for the Job Market?</h2>
+
+                <p>
+                    Analyze your resume, discover skill gaps and understand
+                    your market readiness for your target career.
+                </p>
+            </div>
+
+            <div class="hero-illustration">📄</div>
+
+        </section>
+
+
+        <!-- MESSAGE -->
+        {% if message %}
+        <div class="message">
+            {{ message }}
+        </div>
+        {% endif %}
+
+
+        <!-- UPLOAD SECTION -->
+        <section class="panel upload-panel" id="upload">
+
+            <div class="section-heading">
+                <div>
+                    <span class="eyebrow">GET STARTED</span>
+                    <h2>Analyze Your Resume</h2>
+                    <p>Choose your target career and upload your resume.</p>
+                </div>
+            </div>
+
+            <form action="{{ url_for('upload_resume') }}"
+                  method="POST"
+                  enctype="multipart/form-data">
+
+                <div class="form-group">
+                    <label for="target_role">Select Your Target Career</label>
+
+                    <select name="target_role" id="target_role" required>
+                        {% for role in roles %}
+                        <option value="{{ role }}"
+                            {% if selected_role == role %}selected{% endif %}>
+                            {{ role }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="upload-area">
+
+                    <div class="upload-icon">☁</div>
+
+                    <h3>Upload Your Resume</h3>
+
+                    <p>Choose a PDF or DOCX file from your device</p>
+
+                    <label for="resumeFile" class="file-button">
+                        Choose Resume
+                    </label>
+
+                    <input type="file"
+                           name="resume"
+                           id="resumeFile"
+                           accept=".pdf,.docx"
+                           required>
+
+                    <p id="fileName" class="file-name">
+                        No file selected
+                    </p>
+
+                    <small>Supported formats: PDF and DOCX · Maximum 10 MB</small>
+
+                </div>
+
+                <button type="submit" class="primary-button">
+                    Analyze My Resume →
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <!-- RESULTS -->
+        {% if market_score and skill_analysis %}
+
+        <section class="results-section" id="results">
+
+            <div class="results-heading">
+                <div>
+                    <span class="eyebrow">YOUR ANALYSIS</span>
+                    <h2>Resume Intelligence Dashboard</h2>
+                    <p>Here is your resume analysis for {{ selected_role }}.</p>
+                </div>
+
+                <span class="role-label">{{ selected_role }}</span>
+            </div>
+
+
+            <!-- SCORE CARDS -->
+            <div class="dashboard-grid">
+
+                <!-- MARKET SCORE -->
+                <div class="result-card score-card">
+
+                    <h3>Market Readiness</h3>
+
+                    <div class="score"
+                         style="--score: {{ market_score.total_score }};">
+
+                        <div class="score-inner">
+                            <strong>{{ market_score.total_score }}%</strong>
+                            <span>Readiness</span>
+                        </div>
+
+                    </div>
+
+                    <span class="rating">{{ market_score.rating }}</span>
+
+                </div>
+
+
+                <!-- SCORE BREAKDOWN -->
+                <div class="result-card breakdown-card">
+
+                    <h3>Score Breakdown</h3>
+
+                    {% set categories = [
+                        ('Technical Skills', market_score.skill_score, 40),
+                        ('Projects', market_score.project_score, 25),
+                        ('Education', market_score.education_score, 15),
+                        ('Experience', market_score.experience_score, 10),
+                        ('Resume Quality', market_score.quality_score, 10)
+                    ] %}
+
+                    {% for label, score, maximum in categories %}
+
+                    <div class="progress-item">
+
+                        <div class="progress-label">
+                            <span>{{ label }}</span>
+                            <strong>{{ score }}/{{ maximum }}</strong>
+                        </div>
+
+                        <div class="progress-track">
+                            <div class="progress-fill"
+                                 style="width: {{ (score / maximum * 100) if maximum else 0 }}%;">
+                            </div>
+                        </div>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- SKILL SUMMARY -->
+                <div class="result-card skill-summary-card">
+
+                    <h3>Skill Analysis</h3>
+
+                    <div class="summary-box matched-box">
+                        <span class="summary-icon">✓</span>
+                        <div>
+                            <p>Matched Skills</p>
+                            <strong>{{ skill_analysis.matched_skills|length }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="summary-box missing-box">
+                        <span class="summary-icon">!</span>
+                        <div>
+                            <p>Missing Skills</p>
+                            <strong>{{ skill_analysis.missing_skills|length }}</strong>
+                        </div>
+                    </div>
+
+                    <p class="target-role">
+                        Target Role: <strong>{{ selected_role }}</strong>
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- SKILL DETAILS -->
+            <div class="details-grid">
+
+                <div class="result-card">
+
+                    <h3>Your Matched Skills</h3>
+
+                    {% if skill_analysis.matched_skills %}
+
+                    <div class="skill-list">
+                        {% for skill in skill_analysis.matched_skills %}
+                        <span class="skill-tag matched-tag">✓ {{ skill }}</span>
+                        {% endfor %}
+                    </div>
+
+                    {% else %}
+                    <p>No matching skills detected.</p>
+                    {% endif %}
+
+                </div>
+
+
+                <div class="result-card">
+
+                    <h3>Skills to Improve</h3>
+
+                    {% if skill_analysis.missing_skills %}
+
+                    <div class="skill-list">
+                        {% for skill in skill_analysis.missing_skills %}
+                        <span class="skill-tag missing-tag">! {{ skill }}</span>
+                        {% endfor %}
+                    </div>
+
+                    {% else %}
+                    <p>Great! No missing skills detected.</p>
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+
+            <!-- LEARNING RECOMMENDATIONS -->
+            <div class="result-card recommendations-card">
+
+                <h3>📚 Learning Recommendations</h3>
+
+                <p class="card-description">
+                    Recommended resources to help improve your missing skills.
+                </p>
+
+                {% if skill_recommendations %}
+
+                <div class="recommendation-list">
+
+                    {% for item in skill_recommendations %}
+
+                    <div class="recommendation-item">
+
+                        <div>
+                            <strong>{{ item.skill }}</strong>
+                            <p>{{ item.recommendation }}</p>
+                        </div>
+
+                        <a href="{{ item.url }}"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            Learn More ↗
+                        </a>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                {% else %}
+                <p>No additional recommendations available.</p>
+                {% endif %}
+
+            </div>
+
+
+            <!-- DETECTED SKILLS -->
+            {% if detected_skills %}
+
+            <div class="result-card">
+
+                <h3>All Detected Skills</h3>
+
+                <div class="skill-list">
+                    {% for skill in detected_skills %}
+                    <span class="skill-tag detected-tag">{{ skill }}</span>
+                    {% endfor %}
+                </div>
+
+            </div>
+
+            {% endif %}
+
+
+            <!-- EXTRACTED TEXT -->
+            {% if extracted_text %}
+
+            <details class="result-card extracted-card">
+                <summary>View Extracted Resume Text</summary>
+                <pre>{{ extracted_text }}</pre>
+            </details>
+
+            {% endif %}
+
+        </section>
+
+        {% endif %}
+
+
+        <!-- FEATURES -->
+        <section class="features-section" id="features">
+
+            <div class="section-heading centered">
+                <span class="eyebrow">WHY RESUMEIQ?</span>
+                <h2>Everything You Need to Improve Your Resume</h2>
+            </div>
+
+            <div class="features-grid">
+
+                <div class="feature-card">
+                    <span>📊</span>
+                    <h3>Market Readiness Score</h3>
+                    <p>Understand your resume score and its breakdown.</p>
+                </div>
+
+                <div class="feature-card">
+                    <span>🎯</span>
+                    <h3>Skill Gap Analysis</h3>
+                    <p>Identify skills that match your target career and skills to improve.</p>
+                </div>
+
+                <div class="feature-card">
+                    <span>📚</span>
+                    <h3>Learning Resources</h3>
+                    <p>Discover learning recommendations for missing skills.</p>
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- HOW IT WORKS -->
+        <section class="how-section" id="how-it-works">
+
+            <div class="section-heading centered">
+                <span class="eyebrow">SIMPLE PROCESS</span>
+                <h2>How It Works</h2>
+            </div>
+
+            <div class="steps-grid">
+                <div class="step-card">
+                    <span>01</span>
+                    <h3>Upload</h3>
+                    <p>Upload your PDF or DOCX resume.</p>
+                </div>
+
+                <div class="step-card">
+                    <span>02</span>
+                    <h3>Analyze</h3>
+                    <p>ResumeIQ checks skills and resume details.</p>
+                </div>
+
+                <div class="step-card">
+                    <span>03</span>
+                    <h3>Improve</h3>
+                    <p>Review your score and learning recommendations.</p>
+                </div>
+            </div>
+
+        </section>
+
+
+        <footer class="footer">
+            <h2>Resume<span>IQ</span></h2>
+            <p>Analyze • Improve • Get Hired</p>
+            <small>ResumeIQ – Resume Market Intelligence</small>
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>
