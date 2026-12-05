@@ -6,10 +6,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ResumeIQ | Resume Market Intelligence</title>
 
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='css/style.css') }}">
+    <!-- Vercel public CSS path -->
+    <link rel="stylesheet" href="/css/style.css">
 
-    <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
+    <!-- Vercel public JavaScript path -->
+    <script src="/js/script.js" defer></script>
 </head>
 
 <body>
@@ -18,7 +19,6 @@
 
     <!-- SIDEBAR -->
     <aside class="sidebar">
-
         <a href="/" class="brand">
             <div class="brand-icon">R</div>
             <div>
@@ -39,21 +39,16 @@
             <h3>Build a stronger resume.</h3>
             <p>Take the next step towards your dream career.</p>
         </div>
-
     </aside>
-
 
     <!-- MAIN CONTENT -->
     <main class="main-content" id="home">
 
         <!-- HERO -->
         <section class="hero" id="about">
-
             <div class="hero-content">
                 <span class="eyebrow">RESUME MARKET INTELLIGENCE</span>
-
                 <h1>Welcome to <span>ResumeIQ</span></h1>
-
                 <h2>Is Your Resume Ready for the Job Market?</h2>
 
                 <p>
@@ -63,9 +58,7 @@
             </div>
 
             <div class="hero-illustration">📄</div>
-
         </section>
-
 
         <!-- MESSAGE -->
         {% if message %}
@@ -73,7 +66,6 @@
             {{ message }}
         </div>
         {% endif %}
-
 
         <!-- UPLOAD SECTION -->
         <section class="panel upload-panel" id="upload">
@@ -104,11 +96,9 @@
                 </div>
 
                 <div class="upload-area">
-
                     <div class="upload-icon">☁</div>
 
                     <h3>Upload Your Resume</h3>
-
                     <p>Choose a PDF or DOCX file from your device</p>
 
                     <label for="resumeFile" class="file-button">
@@ -125,8 +115,7 @@
                         No file selected
                     </p>
 
-                    <small>Supported formats: PDF and DOCX · Maximum 10 MB</small>
-
+                    <small>Supported formats: PDF and DOCX · Maximum 4 MB</small>
                 </div>
 
                 <button type="submit" class="primary-button">
@@ -134,9 +123,7 @@
                 </button>
 
             </form>
-
         </section>
-
 
         <!-- RESULTS -->
         {% if market_score and skill_analysis %}
@@ -153,13 +140,11 @@
                 <span class="role-label">{{ selected_role }}</span>
             </div>
 
-
             <!-- SCORE CARDS -->
             <div class="dashboard-grid">
 
                 <!-- MARKET SCORE -->
                 <div class="result-card score-card">
-
                     <h3>Market Readiness</h3>
 
                     <div class="score"
@@ -169,13 +154,10 @@
                             <strong>{{ market_score.total_score }}%</strong>
                             <span>Readiness</span>
                         </div>
-
                     </div>
 
                     <span class="rating">{{ market_score.rating }}</span>
-
                 </div>
-
 
                 <!-- SCORE BREAKDOWN -->
                 <div class="result-card breakdown-card">
@@ -191,7 +173,6 @@
                     ] %}
 
                     {% for label, score, maximum in categories %}
-
                     <div class="progress-item">
 
                         <div class="progress-label">
@@ -206,11 +187,9 @@
                         </div>
 
                     </div>
-
                     {% endfor %}
 
                 </div>
-
 
                 <!-- SKILL SUMMARY -->
                 <div class="result-card skill-summary-card">
@@ -236,54 +215,42 @@
                     <p class="target-role">
                         Target Role: <strong>{{ selected_role }}</strong>
                     </p>
-
                 </div>
 
             </div>
-
 
             <!-- SKILL DETAILS -->
             <div class="details-grid">
 
                 <div class="result-card">
-
                     <h3>Your Matched Skills</h3>
 
                     {% if skill_analysis.matched_skills %}
-
                     <div class="skill-list">
                         {% for skill in skill_analysis.matched_skills %}
                         <span class="skill-tag matched-tag">✓ {{ skill }}</span>
                         {% endfor %}
                     </div>
-
                     {% else %}
                     <p>No matching skills detected.</p>
                     {% endif %}
-
                 </div>
 
-
                 <div class="result-card">
-
                     <h3>Skills to Improve</h3>
 
                     {% if skill_analysis.missing_skills %}
-
                     <div class="skill-list">
                         {% for skill in skill_analysis.missing_skills %}
                         <span class="skill-tag missing-tag">! {{ skill }}</span>
                         {% endfor %}
                     </div>
-
                     {% else %}
                     <p>Great! No missing skills detected.</p>
                     {% endif %}
-
                 </div>
 
             </div>
-
 
             <!-- LEARNING RECOMMENDATIONS -->
             <div class="result-card recommendations-card">
@@ -295,11 +262,9 @@
                 </p>
 
                 {% if skill_recommendations %}
-
                 <div class="recommendation-list">
 
                     {% for item in skill_recommendations %}
-
                     <div class="recommendation-item">
 
                         <div>
@@ -314,21 +279,17 @@
                         </a>
 
                     </div>
-
                     {% endfor %}
 
                 </div>
-
                 {% else %}
                 <p>No additional recommendations available.</p>
                 {% endif %}
 
             </div>
 
-
             <!-- DETECTED SKILLS -->
             {% if detected_skills %}
-
             <div class="result-card">
 
                 <h3>All Detected Skills</h3>
@@ -340,24 +301,19 @@
                 </div>
 
             </div>
-
             {% endif %}
-
 
             <!-- EXTRACTED TEXT -->
             {% if extracted_text %}
-
             <details class="result-card extracted-card">
                 <summary>View Extracted Resume Text</summary>
                 <pre>{{ extracted_text }}</pre>
             </details>
-
             {% endif %}
 
         </section>
 
         {% endif %}
-
 
         <!-- FEATURES -->
         <section class="features-section" id="features">
@@ -388,9 +344,7 @@
                 </div>
 
             </div>
-
         </section>
-
 
         <!-- HOW IT WORKS -->
         <section class="how-section" id="how-it-works">
@@ -401,6 +355,7 @@
             </div>
 
             <div class="steps-grid">
+
                 <div class="step-card">
                     <span>01</span>
                     <h3>Upload</h3>
@@ -418,11 +373,11 @@
                     <h3>Improve</h3>
                     <p>Review your score and learning recommendations.</p>
                 </div>
-            </div>
 
+            </div>
         </section>
 
-
+        <!-- FOOTER -->
         <footer class="footer">
             <h2>Resume<span>IQ</span></h2>
             <p>Analyze • Improve • Get Hired</p>
@@ -430,7 +385,6 @@
         </footer>
 
     </main>
-
 </div>
 
 </body>

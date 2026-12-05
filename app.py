@@ -1,14 +1,28 @@
 
-from flask import Flask, render_template, request
+from flask import Flask, render_template, request, send_from_directory
 import pymupdf
 from docx import Document
 import re
 import io
 
 app = Flask(__name__)
-app.config["MAX_CONTENT_LENGTH"] = 10 * 1024 * 1024
+app.config["MAX_CONTENT_LENGTH"] = 4 * 1024 * 1024
 
 ALLOWED_EXTENSIONS = {"pdf", "docx"}
+
+
+# --------------------------------------------------
+# SERVE CSS AND JAVASCRIPT FROM PUBLIC FOLDER
+# --------------------------------------------------
+
+@app.route("/css/<path:filename>")
+def serve_css(filename):
+    return send_from_directory("public/css", filename)
+
+
+@app.route("/js/<path:filename>")
+def serve_js(filename):
+    return send_from_directory("public/js", filename)
 
 
 # --------------------------------------------------
@@ -806,7 +820,7 @@ def upload_resume():
 
 @app.errorhandler(413)
 def file_too_large(error):
-    return "File is too large. Maximum size is 10 MB.", 413
+    return "File is too large. Maximum size is 4 MB.", 413
 
 
 if __name__ == "__main__":
