@@ -1,391 +1,565 @@
-
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ResumeIQ | Resume Market Intelligence</title>
-
-    <!-- Vercel public CSS path -->
+    <title>ResumeIQ — Resume Market Intelligence</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="/css/style.css">
-
-    <!-- Vercel public JavaScript path -->
     <script src="/js/script.js" defer></script>
 </head>
-
 <body>
+    <div class="ambient-bg" aria-hidden="true"></div>
 
-<div class="app-layout">
+    <!-- TOP NAVIGATION -->
+    <header class="topbar">
+        <div class="topbar-inner">
+            <a href="/" class="brand">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <path d="M9 15l2 2 4-4"/>
+                    </svg>
+                </span>
+                <span class="brand-text">Resume<span>IQ</span></span>
+                <span class="brand-badge">v2.0</span>
+            </a>
 
-    <!-- SIDEBAR -->
-    <aside class="sidebar">
-        <a href="/" class="brand">
-            <div class="brand-icon">R</div>
-            <div>
-                <h2>Resume<span>IQ</span></h2>
-                <small>Analyze • Improve • Get Hired</small>
+            <nav class="topnav" aria-label="Primary">
+                <a href="#analyzer" class="nav-pill">Analyzer</a>
+                {% if market_score and skill_analysis %}
+                <a href="#results" class="nav-pill nav-pill-accent">Results</a>
+                {% endif %}
+                <a href="#methodology" class="nav-pill">Scoring</a>
+                <a href="#workflow" class="nav-pill">Workflow</a>
+            </nav>
+
+            <div class="topbar-actions">
+                <button type="button" id="themeToggle" class="theme-toggle" aria-label="Toggle color theme" title="Toggle light/dark mode">
+                    <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"/>
+                        <line x1="12" y1="1" x2="12" y2="3"/>
+                        <line x1="12" y1="21" x2="12" y2="23"/>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                        <line x1="1" y1="12" x2="3" y2="12"/>
+                        <line x1="21" y1="12" x2="23" y2="12"/>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                    </svg>
+                    <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                </button>
+                <a href="#analyzer" class="topbar-cta">Scan Resume</a>
             </div>
-        </a>
-
-        <nav class="sidebar-nav">
-            <a href="#home" class="nav-link active">⌂ <span>Home</span></a>
-            <a href="#about" class="nav-link">ⓘ <span>About</span></a>
-            <a href="#features" class="nav-link">✧ <span>Features</span></a>
-            <a href="#how-it-works" class="nav-link">⇧ <span>How It Works</span></a>
-        </nav>
-
-        <div class="sidebar-bottom">
-            <div class="sidebar-art">📊</div>
-            <h3>Build a stronger resume.</h3>
-            <p>Take the next step towards your dream career.</p>
         </div>
-    </aside>
+    </header>
 
-    <!-- MAIN CONTENT -->
-    <main class="main-content" id="home">
-
-        <!-- HERO -->
-        <section class="hero" id="about">
-            <div class="hero-content">
-                <span class="eyebrow">RESUME MARKET INTELLIGENCE</span>
-                <h1>Welcome to <span>ResumeIQ</span></h1>
-                <h2>Is Your Resume Ready for the Job Market?</h2>
-
-                <p>
-                    Analyze your resume, discover skill gaps and understand
-                    your market readiness for your target career.
-                </p>
-            </div>
-
-            <div class="hero-illustration">📄</div>
-        </section>
-
-        <!-- MESSAGE -->
+    <main class="shell">
+        <!-- FLASH / STATUS MESSAGE -->
         {% if message %}
-        <div class="message">
-            {{ message }}
+        {% set is_success = 'success' in message.lower() %}
+        <div class="toast-banner {{ 'toast-success' if is_success else 'toast-error' }}" role="status">
+            <span class="toast-icon" aria-hidden="true">
+                {% if is_success %}
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="20 6 9 17 4 12"/>
+                </svg>
+                {% else %}
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="10"/>
+                    <line x1="12" y1="8" x2="12" y2="12"/>
+                    <line x1="12" y1="16" x2="12.01" y2="16"/>
+                </svg>
+                {% endif %}
+            </span>
+            <span>{{ message }}</span>
         </div>
         {% endif %}
 
-        <!-- UPLOAD SECTION -->
-        <section class="panel upload-panel" id="upload">
+        <!-- HERO + ANALYZER SPLIT WORKSPACE -->
+        <section class="workspace-hero" id="analyzer">
+            <div class="hero-copy">
+                <div class="status-chip">
+                    <span class="pulse-dot"></span>
+                    <span>Instant Market Readiness Telemetry</span>
+                </div>
+                <h1>
+                    Decode how your resume performs in the <em>real</em> job market.
+                </h1>
+                <p class="hero-lead">
+                    Upload your PDF or DOCX resume and benchmark it against real role expectations.
+                    Get a 100-point market readiness index, detect hidden skill gaps, and follow a
+                    targeted learning roadmap.
+                </p>
 
-            <div class="section-heading">
-                <div>
-                    <span class="eyebrow">GET STARTED</span>
-                    <h2>Analyze Your Resume</h2>
-                    <p>Choose your target career and upload your resume.</p>
+                <div class="hero-metrics">
+                    <div class="metric-pill">
+                        <span class="metric-num">100</span>
+                        <span class="metric-label">Point Scoring Index</span>
+                    </div>
+                    <div class="metric-pill">
+                        <span class="metric-num">{{ roles|length }}</span>
+                        <span class="metric-label">Career Benchmarks</span>
+                    </div>
+                    <div class="metric-pill">
+                        <span class="metric-num">PDF / DOCX</span>
+                        <span class="metric-label">Instant Parsing</span>
+                    </div>
                 </div>
             </div>
 
-            <form action="{{ url_for('upload_resume') }}"
-                  method="POST"
-                  enctype="multipart/form-data">
-
-                <div class="form-group">
-                    <label for="target_role">Select Your Target Career</label>
-
-                    <select name="target_role" id="target_role" required>
-                        {% for role in roles %}
-                        <option value="{{ role }}"
-                            {% if selected_role == role %}selected{% endif %}>
-                            {{ role }}
-                        </option>
-                        {% endfor %}
-                    </select>
+            <!-- UPLOAD STUDIO CARD -->
+            <div class="studio-card">
+                <div class="studio-header">
+                    <div>
+                        <span class="mono-label">STEP 01 · CONFIGURE &amp; SCAN</span>
+                        <h2>Resume Analyzer Studio</h2>
+                    </div>
+                    <span class="studio-limit mono-label">MAX 4 MB</span>
                 </div>
 
-                <div class="upload-area">
-                    <div class="upload-icon">☁</div>
+                <form action="{{ url_for('upload_resume') }}"
+                      method="POST"
+                      enctype="multipart/form-data"
+                      id="analyzeForm"
+                      class="studio-form">
 
-                    <h3>Upload Your Resume</h3>
-                    <p>Choose a PDF or DOCX file from your device</p>
+                    <!-- ROLE SELECTOR -->
+                    <div class="field-block">
+                        <label for="target_role" class="field-label">Target Career Role</label>
+                        <div class="role-pills" role="radiogroup" aria-label="Target Career Role">
+                            {% for role in roles %}
+                            <button type="button"
+                                    class="role-pill {{ 'is-selected' if selected_role == role else '' }}"
+                                    data-role="{{ role }}"
+                                    aria-pressed="{{ 'true' if selected_role == role else 'false' }}">
+                                <span class="role-dot"></span>
+                                <span>{{ role }}</span>
+                            </button>
+                            {% endfor %}
+                        </div>
 
-                    <label for="resumeFile" class="file-button">
-                        Choose Resume
-                    </label>
+                        <select name="target_role" id="target_role" class="sr-select" required>
+                            {% for role in roles %}
+                            <option value="{{ role }}" {% if selected_role == role %}selected{% endif %}>
+                                {{ role }}
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
 
-                    <input type="file"
-                           name="resume"
-                           id="resumeFile"
-                           accept=".pdf,.docx"
-                           required>
+                    <!-- DRAG & DROP ZONE -->
+                    <div class="field-block">
+                        <span class="field-label">Resume Document</span>
+                        <div class="dropzone" id="dropzone">
+                            <input type="file"
+                                   name="resume"
+                                   id="resumeFile"
+                                   accept=".pdf,.docx"
+                                   required>
 
-                    <p id="fileName" class="file-name">
-                        No file selected
-                    </p>
+                            <div class="dropzone-icon" aria-hidden="true">
+                                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                                    <polyline points="17 8 12 3 7 8"/>
+                                    <line x1="12" y1="3" x2="12" y2="15"/>
+                                </svg>
+                            </div>
 
-                    <small>Supported formats: PDF and DOCX · Maximum 4 MB</small>
-                </div>
+                            <div class="dropzone-text">
+                                <strong>Drop your resume here</strong>
+                                <span>or <label for="resumeFile" class="browse-link">browse your device</label></span>
+                            </div>
 
-                <button type="submit" class="primary-button">
-                    Analyze My Resume →
-                </button>
-
-            </form>
-        </section>
-
-        <!-- RESULTS -->
-        {% if market_score and skill_analysis %}
-
-        <section class="results-section" id="results">
-
-            <div class="results-heading">
-                <div>
-                    <span class="eyebrow">YOUR ANALYSIS</span>
-                    <h2>Resume Intelligence Dashboard</h2>
-                    <p>Here is your resume analysis for {{ selected_role }}.</p>
-                </div>
-
-                <span class="role-label">{{ selected_role }}</span>
-            </div>
-
-            <!-- SCORE CARDS -->
-            <div class="dashboard-grid">
-
-                <!-- MARKET SCORE -->
-                <div class="result-card score-card">
-                    <h3>Market Readiness</h3>
-
-                    <div class="score"
-                         style="--score: {{ market_score.total_score }};">
-
-                        <div class="score-inner">
-                            <strong>{{ market_score.total_score }}%</strong>
-                            <span>Readiness</span>
+                            <div class="file-chip" id="fileChip" aria-live="polite">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                                    <polyline points="14 2 14 8 20 8"/>
+                                </svg>
+                                <span id="fileName">No file selected · PDF or DOCX</span>
+                            </div>
                         </div>
                     </div>
 
-                    <span class="rating">{{ market_score.rating }}</span>
+                    <button type="submit" class="submit-btn" id="submitBtn">
+                        <span class="btn-label">Run Market Analysis</span>
+                        <svg class="btn-arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="5" y1="12" x2="19" y2="12"/>
+                            <polyline points="12 5 19 12 12 19"/>
+                        </svg>
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- ANALYSIS RESULTS DASHBOARD -->
+        {% if market_score and skill_analysis %}
+        {% set score_val = market_score.total_score %}
+        {% if score_val >= 80 %}
+            {% set tier_class = 'tier-strong' %}
+        {% elif score_val >= 60 %}
+            {% set tier_class = 'tier-good' %}
+        {% elif score_val >= 40 %}
+            {% set tier_class = 'tier-developing' %}
+        {% else %}
+            {% set tier_class = 'tier-low' %}
+        {% endif %}
+
+        <section class="results-dashboard" id="results">
+            <div class="section-bar">
+                <div>
+                    <span class="mono-label">INTELLIGENCE REPORT</span>
+                    <h2>Market Readiness Dashboard</h2>
                 </div>
+                <div class="report-badges">
+                    <span class="role-tag">
+                        <span class="role-tag-dot"></span>
+                        {{ selected_role }}
+                    </span>
+                    <span class="rating-pill {{ tier_class }}">{{ market_score.rating }}</span>
+                </div>
+            </div>
 
-                <!-- SCORE BREAKDOWN -->
-                <div class="result-card breakdown-card">
+            <!-- TOP BENTO GRID -->
+            <div class="bento-grid">
+                <!-- SCORE GAUGE CARD -->
+                <article class="bento-card gauge-card {{ tier_class }}">
+                    <div class="card-head">
+                        <h3>Readiness Index</h3>
+                        <span class="mono-label">/ 100 PTS</span>
+                    </div>
 
-                    <h3>Score Breakdown</h3>
+                    <div class="radial-wrap" data-score="{{ score_val }}">
+                        <svg class="radial-svg" viewBox="0 0 160 160" aria-hidden="true">
+                            <circle class="radial-track" cx="80" cy="80" r="66"/>
+                            <circle class="radial-progress"
+                                    cx="80" cy="80" r="66"
+                                    style="--target-offset: {{ 414.69 - (414.69 * score_val / 100) }};"/>
+                        </svg>
+                        <div class="radial-center">
+                            <strong class="radial-value">{{ score_val }}<small>%</small></strong>
+                            <span class="radial-caption">{{ market_score.rating }}</span>
+                        </div>
+                    </div>
+
+                    <div class="gauge-footer">
+                        <div class="mini-stat">
+                            <span>Skill Match</span>
+                            <strong>{{ skill_analysis.match_percentage }}%</strong>
+                        </div>
+                        <div class="mini-divider"></div>
+                        <div class="mini-stat">
+                            <span>Coverage</span>
+                            <strong>{{ skill_analysis.matched_skills|length }}/{{ skill_analysis.total_required }}</strong>
+                        </div>
+                    </div>
+                </article>
+
+                <!-- SCORE BREAKDOWN TELEMETRY -->
+                <article class="bento-card breakdown-card">
+                    <div class="card-head">
+                        <h3>Category Telemetry</h3>
+                        <span class="mono-label">5 WEIGHTED SIGNALS</span>
+                    </div>
 
                     {% set categories = [
-                        ('Technical Skills', market_score.skill_score, 40),
-                        ('Projects', market_score.project_score, 25),
-                        ('Education', market_score.education_score, 15),
-                        ('Experience', market_score.experience_score, 10),
-                        ('Resume Quality', market_score.quality_score, 10)
+                        ('Technical Skills', market_score.skill_score, 40, 'Role-aligned keywords'),
+                        ('Projects', market_score.project_score, 25, 'Applied build evidence'),
+                        ('Education', market_score.education_score, 15, 'Degree & coursework'),
+                        ('Experience', market_score.experience_score, 10, 'Work & internships'),
+                        ('Resume Quality', market_score.quality_score, 10, 'Structure & completeness')
                     ] %}
 
-                    {% for label, score, maximum in categories %}
-                    <div class="progress-item">
-
-                        <div class="progress-label">
-                            <span>{{ label }}</span>
-                            <strong>{{ score }}/{{ maximum }}</strong>
+                    <div class="telemetry-list">
+                        {% for label, score, maximum, hint in categories %}
+                        {% set pct = ((score / maximum * 100)|round(0)|int) if maximum else 0 %}
+                        <div class="telemetry-row">
+                            <div class="telemetry-meta">
+                                <div>
+                                    <span class="telemetry-name">{{ label }}</span>
+                                    <span class="telemetry-hint">{{ hint }}</span>
+                                </div>
+                                <div class="telemetry-score">
+                                    <strong>{{ score }}</strong><span>/{{ maximum }}</span>
+                                </div>
+                            </div>
+                            <div class="bar-track" role="progressbar" aria-valuenow="{{ score }}" aria-valuemin="0" aria-valuemax="{{ maximum }}">
+                                <div class="bar-fill" style="--bar-width: {{ pct }}%;"></div>
+                            </div>
                         </div>
+                        {% endfor %}
+                    </div>
+                </article>
 
-                        <div class="progress-track">
-                            <div class="progress-fill"
-                                 style="width: {{ (score / maximum * 100) if maximum else 0 }}%;">
+                <!-- SKILL SNAPSHOT CARD -->
+                <article class="bento-card snapshot-card">
+                    <div class="card-head">
+                        <h3>Gap Overview</h3>
+                        <span class="mono-label">ROLE BENCHMARK</span>
+                    </div>
+
+                    <div class="snapshot-stats">
+                        <div class="stat-tile stat-matched">
+                            <div class="stat-icon" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <span class="stat-label">Matched Skills</span>
+                                <strong class="stat-value">{{ skill_analysis.matched_skills|length }}</strong>
                             </div>
                         </div>
 
-                    </div>
-                    {% endfor %}
-
-                </div>
-
-                <!-- SKILL SUMMARY -->
-                <div class="result-card skill-summary-card">
-
-                    <h3>Skill Analysis</h3>
-
-                    <div class="summary-box matched-box">
-                        <span class="summary-icon">✓</span>
-                        <div>
-                            <p>Matched Skills</p>
-                            <strong>{{ skill_analysis.matched_skills|length }}</strong>
+                        <div class="stat-tile stat-missing">
+                            <div class="stat-icon" aria-hidden="true">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M12 9v4"/>
+                                    <path d="M12 17h.01"/>
+                                    <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <span class="stat-label">Missing Skills</span>
+                                <strong class="stat-value">{{ skill_analysis.missing_skills|length }}</strong>
+                            </div>
                         </div>
                     </div>
 
-                    <div class="summary-box missing-box">
-                        <span class="summary-icon">!</span>
-                        <div>
-                            <p>Missing Skills</p>
-                            <strong>{{ skill_analysis.missing_skills|length }}</strong>
+                    <div class="snapshot-note">
+                        <span class="mono-label">TARGET</span>
+                        <p>Benchmarked against <strong>{{ skill_analysis.total_required }} core competencies</strong> expected for <strong>{{ selected_role }}</strong>.</p>
+                    </div>
+
+                    {% if skill_recommendations %}
+                    <a href="#roadmap" class="snapshot-jump">
+                        View {{ skill_recommendations|length }} Learning Action{{ 's' if skill_recommendations|length != 1 else '' }} ↓
+                    </a>
+                    {% endif %}
+                </article>
+            </div>
+
+            <!-- SKILL MATRIX -->
+            <article class="bento-card matrix-card">
+                <div class="matrix-header">
+                    <div>
+                        <span class="mono-label">COMPETENCY MATRIX</span>
+                        <h3>Matched vs. Missing Skills</h3>
+                    </div>
+
+                    <div class="filter-tabs" role="tablist" aria-label="Filter skills">
+                        <button type="button" class="filter-tab is-active" data-filter="all">All ({{ skill_analysis.total_required }})</button>
+                        <button type="button" class="filter-tab" data-filter="matched">Matched ({{ skill_analysis.matched_skills|length }})</button>
+                        <button type="button" class="filter-tab" data-filter="missing">Gaps ({{ skill_analysis.missing_skills|length }})</button>
+                    </div>
+                </div>
+
+                <div class="matrix-columns" id="skillMatrix">
+                    <div class="matrix-col" data-group="matched">
+                        <h4 class="col-title col-title-matched">
+                            <span class="dot-green"></span>
+                            Verified on Resume
+                        </h4>
+                        {% if skill_analysis.matched_skills %}
+                        <div class="chip-cloud">
+                            {% for skill in skill_analysis.matched_skills %}
+                            <span class="skill-chip chip-matched">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="20 6 9 17 4 12"/>
+                                </svg>
+                                {{ skill }}
+                            </span>
+                            {% endfor %}
                         </div>
+                        {% else %}
+                        <p class="empty-note">No matching role skills detected in this document.</p>
+                        {% endif %}
                     </div>
 
-                    <p class="target-role">
-                        Target Role: <strong>{{ selected_role }}</strong>
-                    </p>
-                </div>
-
-            </div>
-
-            <!-- SKILL DETAILS -->
-            <div class="details-grid">
-
-                <div class="result-card">
-                    <h3>Your Matched Skills</h3>
-
-                    {% if skill_analysis.matched_skills %}
-                    <div class="skill-list">
-                        {% for skill in skill_analysis.matched_skills %}
-                        <span class="skill-tag matched-tag">✓ {{ skill }}</span>
-                        {% endfor %}
+                    <div class="matrix-col" data-group="missing">
+                        <h4 class="col-title col-title-missing">
+                            <span class="dot-rose"></span>
+                            Priority Skill Gaps
+                        </h4>
+                        {% if skill_analysis.missing_skills %}
+                        <div class="chip-cloud">
+                            {% for skill in skill_analysis.missing_skills %}
+                            <span class="skill-chip chip-missing">
+                                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="12" y1="5" x2="12" y2="19"/>
+                                    <line x1="5" y1="12" x2="19" y2="12"/>
+                                </svg>
+                                {{ skill }}
+                            </span>
+                            {% endfor %}
+                        </div>
+                        {% else %}
+                        <p class="empty-note success-note">All required role skills were detected on your resume.</p>
+                        {% endif %}
                     </div>
-                    {% else %}
-                    <p>No matching skills detected.</p>
-                    {% endif %}
                 </div>
+            </article>
 
-                <div class="result-card">
-                    <h3>Skills to Improve</h3>
-
-                    {% if skill_analysis.missing_skills %}
-                    <div class="skill-list">
-                        {% for skill in skill_analysis.missing_skills %}
-                        <span class="skill-tag missing-tag">! {{ skill }}</span>
-                        {% endfor %}
+            <!-- LEARNING ROADMAP -->
+            <article class="bento-card roadmap-card" id="roadmap">
+                <div class="card-head">
+                    <div>
+                        <span class="mono-label">ACTION PLAN</span>
+                        <h3>Personalized Learning Roadmap</h3>
                     </div>
-                    {% else %}
-                    <p>Great! No missing skills detected.</p>
-                    {% endif %}
+                    <span class="mono-label">{{ skill_recommendations|length }} RESOURCES</span>
                 </div>
-
-            </div>
-
-            <!-- LEARNING RECOMMENDATIONS -->
-            <div class="result-card recommendations-card">
-
-                <h3>📚 Learning Recommendations</h3>
-
-                <p class="card-description">
-                    Recommended resources to help improve your missing skills.
-                </p>
 
                 {% if skill_recommendations %}
-                <div class="recommendation-list">
-
+                <div class="roadmap-grid">
                     {% for item in skill_recommendations %}
-                    <div class="recommendation-item">
-
-                        <div>
-                            <strong>{{ item.skill }}</strong>
+                    <div class="roadmap-item">
+                        <div class="roadmap-index mono-label">{{ "%02d"|format(loop.index) }}</div>
+                        <div class="roadmap-body">
+                            <h4>{{ item.skill }}</h4>
                             <p>{{ item.recommendation }}</p>
                         </div>
-
                         <a href="{{ item.url }}"
                            target="_blank"
-                           rel="noopener noreferrer">
-                            Learn More ↗
+                           rel="noopener noreferrer"
+                           class="roadmap-link">
+                            <span>Study Guide</span>
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="7" y1="17" x2="17" y2="7"/>
+                                <polyline points="7 7 17 7 17 17"/>
+                            </svg>
                         </a>
-
                     </div>
                     {% endfor %}
-
                 </div>
                 {% else %}
-                <p>No additional recommendations available.</p>
+                <p class="empty-note success-note">Zero skill gaps remaining — your resume covers every tracked competency for {{ selected_role }}.</p>
+                {% endif %}
+            </article>
+
+            <!-- ALL DETECTED SKILLS & EXTRACTED TEXT -->
+            <div class="bottom-panels">
+                {% if detected_skills %}
+                <article class="bento-card">
+                    <div class="card-head">
+                        <h3>All Detected Keywords</h3>
+                        <span class="mono-label">{{ detected_skills|length }} FOUND</span>
+                    </div>
+                    <div class="chip-cloud">
+                        {% for skill in detected_skills %}
+                        <span class="skill-chip chip-neutral">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                </article>
                 {% endif %}
 
+                {% if extracted_text %}
+                <details class="bento-card drawer-card">
+                    <summary class="drawer-summary">
+                        <div class="drawer-title">
+                            <span class="mono-label">RAW PARSER OUTPUT</span>
+                            <strong>Inspect Extracted Resume Text</strong>
+                        </div>
+                        <span class="drawer-chevron" aria-hidden="true">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="6 9 12 15 18 9"/>
+                            </svg>
+                        </span>
+                    </summary>
+                    <div class="drawer-content">
+                        <div class="drawer-toolbar">
+                            <span class="mono-label" id="textStats">Parsed text preview</span>
+                            <button type="button" class="copy-btn" id="copyTextBtn">Copy Text</button>
+                        </div>
+                        <pre id="extractedTextPre">{{ extracted_text }}</pre>
+                    </div>
+                </details>
+                {% endif %}
             </div>
-
-            <!-- DETECTED SKILLS -->
-            {% if detected_skills %}
-            <div class="result-card">
-
-                <h3>All Detected Skills</h3>
-
-                <div class="skill-list">
-                    {% for skill in detected_skills %}
-                    <span class="skill-tag detected-tag">{{ skill }}</span>
-                    {% endfor %}
-                </div>
-
-            </div>
-            {% endif %}
-
-            <!-- EXTRACTED TEXT -->
-            {% if extracted_text %}
-            <details class="result-card extracted-card">
-                <summary>View Extracted Resume Text</summary>
-                <pre>{{ extracted_text }}</pre>
-            </details>
-            {% endif %}
-
         </section>
-
         {% endif %}
 
-        <!-- FEATURES -->
-        <section class="features-section" id="features">
-
-            <div class="section-heading centered">
-                <span class="eyebrow">WHY RESUMEIQ?</span>
-                <h2>Everything You Need to Improve Your Resume</h2>
+        <!-- METHODOLOGY / SCORING MODEL -->
+        <section class="info-section" id="methodology">
+            <div class="section-bar">
+                <div>
+                    <span class="mono-label">TRANSPARENT RUBRIC</span>
+                    <h2>How Your 100-Point Score Is Calculated</h2>
+                </div>
             </div>
 
-            <div class="features-grid">
-
-                <div class="feature-card">
-                    <span>📊</span>
-                    <h3>Market Readiness Score</h3>
-                    <p>Understand your resume score and its breakdown.</p>
+            <div class="rubric-grid">
+                <div class="rubric-card">
+                    <span class="rubric-weight mono-label">40 PTS</span>
+                    <h3>Technical Skills</h3>
+                    <p>Matches your resume keywords against core tools and frameworks required for the selected role.</p>
                 </div>
-
-                <div class="feature-card">
-                    <span>🎯</span>
-                    <h3>Skill Gap Analysis</h3>
-                    <p>Identify skills that match your target career and skills to improve.</p>
+                <div class="rubric-card">
+                    <span class="rubric-weight mono-label">25 PTS</span>
+                    <h3>Projects</h3>
+                    <p>Evaluates dedicated project sections, hands-on implementation proof, and technical depth.</p>
                 </div>
-
-                <div class="feature-card">
-                    <span>📚</span>
-                    <h3>Learning Resources</h3>
-                    <p>Discover learning recommendations for missing skills.</p>
+                <div class="rubric-card">
+                    <span class="rubric-weight mono-label">15 PTS</span>
+                    <h3>Education</h3>
+                    <p>Checks academic degrees, technical majors, and relevant foundational coursework.</p>
                 </div>
-
-            </div>
-        </section>
-
-        <!-- HOW IT WORKS -->
-        <section class="how-section" id="how-it-works">
-
-            <div class="section-heading centered">
-                <span class="eyebrow">SIMPLE PROCESS</span>
-                <h2>How It Works</h2>
-            </div>
-
-            <div class="steps-grid">
-
-                <div class="step-card">
-                    <span>01</span>
-                    <h3>Upload</h3>
-                    <p>Upload your PDF or DOCX resume.</p>
+                <div class="rubric-card">
+                    <span class="rubric-weight mono-label">10 PTS</span>
+                    <h3>Experience</h3>
+                    <p>Detects internships, work history, and practical industry exposure.</p>
                 </div>
-
-                <div class="step-card">
-                    <span>02</span>
-                    <h3>Analyze</h3>
-                    <p>ResumeIQ checks skills and resume details.</p>
+                <div class="rubric-card">
+                    <span class="rubric-weight mono-label">10 PTS</span>
+                    <h3>Resume Quality</h3>
+                    <p>Verifies essential structural sections like summary, skills, contact info, and certifications.</p>
                 </div>
-
-                <div class="step-card">
-                    <span>03</span>
-                    <h3>Improve</h3>
-                    <p>Review your score and learning recommendations.</p>
-                </div>
-
             </div>
         </section>
 
-        <!-- FOOTER -->
-        <footer class="footer">
-            <h2>Resume<span>IQ</span></h2>
-            <p>Analyze • Improve • Get Hired</p>
-            <small>ResumeIQ – Resume Market Intelligence</small>
-        </footer>
+        <!-- WORKFLOW -->
+        <section class="info-section" id="workflow">
+            <div class="section-bar">
+                <div>
+                    <span class="mono-label">3-STEP PIPELINE</span>
+                    <h2>From Document to Action Plan</h2>
+                </div>
+            </div>
 
+            <div class="workflow-grid">
+                <div class="workflow-card">
+                    <span class="step-num">01</span>
+                    <h3>Select Role &amp; Upload</h3>
+                    <p>Pick your target career track and drop in a PDF or DOCX resume (up to 4 MB).</p>
+                </div>
+                <div class="workflow-card">
+                    <span class="step-num">02</span>
+                    <h3>Parse &amp; Benchmark</h3>
+                    <p>ResumeIQ extracts clean text, detects role competencies, and scores five weighted categories.</p>
+                </div>
+                <div class="workflow-card">
+                    <span class="step-num">03</span>
+                    <h3>Close Skill Gaps</h3>
+                    <p>Review missing skills alongside curated documentation links to boost your readiness score.</p>
+                </div>
+            </div>
+        </section>
     </main>
-</div>
 
+    <footer class="site-footer">
+        <div class="footer-inner">
+            <div class="brand">
+                <span class="brand-text">Resume<span>IQ</span></span>
+                <span class="footer-sep">·</span>
+                <span class="footer-sub">Resume Market Intelligence</span>
+            </div>
+            <p class="footer-copy">Analyze • Improve • Get Hired</p>
+        </div>
+    </footer>
 </body>
 </html>
